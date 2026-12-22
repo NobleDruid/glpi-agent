@@ -694,8 +694,9 @@ sub _validate_wxs {
 
     # Software\GLPI-Agent\Installer\Version is only defined for scripts and so
     # can't be set on command line
+    # Abundant Logic: the key follows the provider (Software\AbundantLogic-Agent\Installer), like agent_regpath
     my %config = (
-        'Software\GLPI-Agent\Installer' => [ "Version" ],
+        "Software\\".$self->global->{_provider}."-Agent\\Installer" => [ "Version" ],
     );
 
     foreach my $node ($root->getElementsByTagName("RegistrySearch")) {
