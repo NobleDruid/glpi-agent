@@ -6,8 +6,8 @@ use parent 'Exporter';
 use constant {
     # Toolchain setup
     TOOLCHAIN_BASE_URL  => 'https://github.com/brechtsanders/winlibs_mingw/releases/download',
-    TOOLCHAIN_VERSION   => '16.2.0posix-14.0.0-msvcrt-r2',
-    TOOLCHAIN_ARCHIVE   => 'winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64msvcrt-14.0.0-r2.zip'
+    TOOLCHAIN_VERSION   => '16.2.0posix-23.1.3-14.0.0-msvcrt-r3',
+    TOOLCHAIN_ARCHIVE   => 'winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64msvcrt-14.0.0-r3.zip'
 };
 
 sub toolchain_build_steps {
@@ -39,8 +39,8 @@ sub toolchain_build_steps {
             {
                 plugin          => 'Perl::Dist::Strawberry::Step::Msys2',
                 name            => 'msys2-base',
-                version         => '20260927',
-                folder          => '2026-09-27',
+                version         => '20261120',
+                folder          => '2026-11-20',
                 url             => 'https://github.com/msys2/msys2-installer/releases/download/<folder>/<name>-x86_64-<version>.tar.xz',
                 dest            => 'msys64',
             },
@@ -57,7 +57,7 @@ sub toolchain_build_steps {
             {
                 plugin      => 'Perl::Dist::Strawberry::Step::BinaryTool',
                 name        => 'swig',
-                version     => '4.4.0',
+                version     => '4.5.1',
                 url         => 'https://sourceforge.net/projects/swig/files/swigwin/swigwin-<version>/<file>/download',
                 file        => 'swigwin-<version>.zip',
                 not_if_file => 'swigwin-<version>/swig.exe',
@@ -83,7 +83,7 @@ sub toolchain_build_steps {
             {
                 plugin  => 'Perl::Dist::Strawberry::Step::BuildLibrary',
                 name    => 'zlib',
-                version => '1.3.2',
+                version => '1.4',
                 # Abundant Logic: zlib.net only hosts the LATEST release; older ones move to /fossils/ (404 broke the build)
                 url     => [
                     'https://github.com/madler/zlib/releases/download/v<version>/<name>-<version>.tar.gz',
@@ -143,7 +143,7 @@ sub toolchain_build_steps {
             {
                 plugin  => 'Perl::Dist::Strawberry::Step::BuildLibrary',
                 name    => 'libiconv',
-                version => '1.19',
+                version => '1.19.1',
                 url     => [
                     'https://ftp.gnu.org/gnu/<name>/<name>-<version>.tar.gz',
                     'https://mirrors.kernel.org/gnu/<name>/<name>-<version>.tar.gz',
@@ -163,10 +163,10 @@ sub toolchain_build_steps {
                     'CFLAGS=-O2 -I<prefix>/include -mms-bitfields', 'LDFLAGS=-L<prefix>/lib',
                 ],
                 patches         => [
-                    # Abundant Logic: pinned to the msys2 commit for libiconv 1.19 ('master' dropped fix-pointer-buf.patch with 1.19.1 -> 404)
-                    'https://github.com/msys2/MINGW-packages/raw/045d46aedb9fdbd93b0900b1e20c1a6c73f23072/mingw-w64-libiconv/0002-fix-cr-for-awk-in-configure.all.patch',
-                    'https://github.com/msys2/MINGW-packages/raw/045d46aedb9fdbd93b0900b1e20c1a6c73f23072/mingw-w64-libiconv/0003-add-cp65001-as-utf8-alias.patch',
-                    'https://github.com/msys2/MINGW-packages/raw/045d46aedb9fdbd93b0900b1e20c1a6c73f23072/mingw-w64-libiconv/fix-pointer-buf.patch',
+                    # Abundant Logic: pinned to an msys2 commit (2026-12-22, same files as master then): files under
+                    # 'master' get removed when msys2 moves to a newer libiconv (404 broke the al1 build)
+                    'https://github.com/msys2/MINGW-packages/raw/96afc8ce282c9ea7d5ac987b8139a0514e46d406/mingw-w64-libiconv/0002-fix-cr-for-awk-in-configure.all.patch',
+                    'https://github.com/msys2/MINGW-packages/raw/96afc8ce282c9ea7d5ac987b8139a0514e46d406/mingw-w64-libiconv/0003-add-cp65001-as-utf8-alias.patch',
                 ],
                 post_configure  => [
                     # We don't need to install man pages & binaries
@@ -202,7 +202,7 @@ sub toolchain_build_steps {
             {
                 plugin  => 'Perl::Dist::Strawberry::Step::BuildLibrary',
                 name    => 'openssl',
-                version => '3.5.9',
+                version => '3.5.10',
                 url     => 'https://github.com/openssl/openssl/releases/download/<name>-<version>/<name>-<version>.tar.gz',
                 skip_if_file    => 'bin/openssl.exe',
                 skip_test       => 1,

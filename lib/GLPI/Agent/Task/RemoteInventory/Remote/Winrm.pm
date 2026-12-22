@@ -109,6 +109,11 @@ sub getRemoteFileHandle {
 
     # Still run command via WinRM and return an in-memory scalar handle
     if ($params{command}) {
+        if (ref($params{command}) eq "ARRAY") {
+            my ($command, @args) = @{$params{command}};
+            map { $command .= " " . quotemeta($_) } @args;
+            $params{command} = $command;
+        }
         $shell = $self->{_winrm}->shell($params{command}." 2>nul");
     } elsif ($params{file}) {
         $params{file} =~ s|/|\\|g;
@@ -386,6 +391,14 @@ sub getRemoteRegistryKey {
         nodebug => $params{nodebug} // 1,
     );
 
+    # Replace required params by HASH ref on first call, if will be kept during
+    # recursive calls
+    my $required = ref($params{required}) eq "ARRAY" ? {} : $params{required};
+    map { $required->{lc($_)} = 1 } @{$params{required}}
+        if ref($params{required}) eq "ARRAY";
+    # Keep updated required params
+    $params{required} = $required if ref($required) && $required != $params{required};
+
     if ($values && $values->{exitcode} == 0 && $values->{values}) {
         my $keys  = $values->{values};
         my $types = $values->{types};
@@ -397,7 +410,7 @@ sub getRemoteRegistryKey {
                 # We don't care about default and unsupported value types
                 next unless length($key) && $type && $METHODBYTYPE{$type};
                 # Use required values to optimize registry key tree reading
-                next unless !$params{required} || first { $key eq $_ } @{$params{required}};
+                next unless !ref($required) || $required->{lc($key)};
                 $hash->{"/$key"} = $self->getRemoteRegistryValue(
                     %params,
                     path    => "$params{path}/$key",
@@ -427,8 +440,19 @@ sub getRemoteRegistryKey {
         nodebug => $params{nodebug} // 0,
     );
 
+    # Replace skip_subkey params by HASH ref on first call, if will be kept during
+    # recursive calls
+    if (ref($params{skip_subkey}) eq "ARRAY") {
+        $params{skip_subkey} = {
+            map { lc($_) => 1 } @{$params{skip_subkey}}
+        };
+    }
+    my $skip_subkey = ref($params{skip_subkey}) eq "HASH" ? $params{skip_subkey} : {};
+
     if ($subkeys && $subkeys->{exitcode} == 0 && $subkeys->{keys} && ref($subkeys->{keys}) eq 'ARRAY') {
         foreach my $key (@{$subkeys->{keys}}) {
+            # We can be asked to skip subkeys for remote inventory optimization
+            next if $skip_subkey->{lc($key)};
             # We can be asked to skip keys for remote inventory optimization
             $hash->{"$key/"} = $self->getRemoteRegistryKey(
                 %params,

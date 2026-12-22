@@ -167,9 +167,9 @@ sub doInventory {
             command => "SentinelCtl.exe",
             func    => \&_setSentinelOneInfos,
         }, {
-            # CronwdStrike support
+            # CrowdStrike support
             name    => "CrowdStrike Falcon Sensor",
-            service => "csagent",
+            service => "CSFalconService",
             path    => "C:\\Program Files\\CrowdStrike",
             command => "CSSensorSettings.exe",
             func    => \&_setCrowdStrikeInfos,

@@ -32,7 +32,7 @@ jobs:
     - name: Version from tag (or branch build)
       id: ver
       run: |
-        if [[ "$GITHUB_REF" == refs/tags/* ]]; then V="${GITHUB_REF_NAME}"; else V="1.21-al0+git$(date -u +%Y%m%d%H%M)"; fi
+        if [[ "$GITHUB_REF" == refs/tags/* ]]; then V="${GITHUB_REF_NAME}"; else V="1.22-al0+git$(date -u +%Y%m%d%H%M)"; fi
         echo "version=$V" >> "$GITHUB_OUTPUT"
         echo "Package version: 1:$V"
 
@@ -55,7 +55,7 @@ jobs:
       env:
         DEB_BUILD_OPTIONS: nocheck
         # comma-separated; Makefile.PL strips anything but [a-zA-Z0-9 ,.:_-] (so no slashes)
-        DEB_AGENT_COMMENTS: "Based on GLPI Agent 1.21,Abundant Logic build ${{ github.ref_name }},Source: github.com NobleDruid glpi-agent"
+        DEB_AGENT_COMMENTS: "Based on GLPI Agent 1.22,Abundant Logic build ${{ github.ref_name }},Source: github.com NobleDruid glpi-agent"
       run: dpkg-buildpackage -A -us -uc
 
     - name: Check the package
